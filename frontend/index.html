@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="DropSpace is a polished drag-and-drop file uploader connected to a FastAPI backend."
+  />
+  <title>DropSpace | File Upload Experience</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="DropSpace home">
+        <span class="brand-mark" aria-hidden="true">DS</span>
+        <span>DropSpace</span>
+      </a>
+
+      <div class="header-meta">
+        <span id="backendStatus" class="backend-status">
+          <span class="status-dot"></span>
+          Checking backend
+        </span>
+        <a class="button button-secondary button-small" href="/docs" target="_blank">
+          API docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow hero-glow-one"></div>
+      <div class="hero-glow hero-glow-two"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Week 4 file upload project</span>
+          <h1>Drop files. Track progress. See results.</h1>
+          <p>
+            DropSpace provides a smooth drag-and-drop experience, validates
+            files before upload, sends real progress updates, stores files on
+            the backend, and displays successful uploads in a live gallery.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button button-primary button-large" href="#uploader">
+              Upload a file
+            </a>
+            <a class="button button-secondary button-large" href="#gallery">
+              Browse gallery
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div>
+              <strong>4</strong>
+              <span>Supported formats</span>
+            </div>
+            <div>
+              <strong>5 MB</strong>
+              <span>Maximum size</span>
+            </div>
+            <div>
+              <strong>Live</strong>
+              <span>Upload progress</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-panel">
+          <div class="hero-panel-header">
+            <div>
+              <span>End-to-end upload flow</span>
+              <strong>Browser → FastAPI → Local storage</strong>
+            </div>
+            <span class="storage-pill">Persistent</span>
+          </div>
+
+          <div class="flow-stack">
+            <article>
+              <span class="flow-icon">01</span>
+              <div>
+                <strong>Select and preview</strong>
+                <p>Drag a file or use the styled picker.</p>
+              </div>
+            </article>
+
+            <article>
+              <span class="flow-icon">02</span>
+              <div>
+                <strong>Validate twice</strong>
+                <p>Frontend rules and backend content verification.</p>
+              </div>
+            </article>
+
+            <article>
+              <span class="flow-icon">03</span>
+              <div>
+                <strong>Store and render</strong>
+                <p>Files stay on disk and metadata stays in SQLite.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="format-row">
+            <span>JPG</span>
+            <span>PNG</span>
+            <span>WebP</span>
+            <span>PDF</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="uploader" class="upload-section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Upload workspace</span>
+            <h2>Choose a file to store</h2>
+            <p>Images are previewed immediately. PDFs show a document preview.</p>
+          </div>
+        </div>
+
+        <div class="upload-layout">
+          <section class="upload-card">
+            <div class="card-heading">
+              <span class="card-step">01</span>
+              <div>
+                <h3>Select your file</h3>
+                <p>Drag and drop or click anywhere inside the upload area.</p>
+              </div>
+            </div>
+
+            <label id="dropZone" class="drop-zone" for="fileInput">
+              <input
+                id="fileInput"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+              />
+
+              <div id="dropPlaceholder" class="drop-placeholder">
+                <span class="drop-icon" aria-hidden="true">↑</span>
+                <strong>Drop your file here</strong>
+                <p>or <span>browse from your computer</span></p>
+                <small>JPG, PNG, WebP, or PDF · maximum 5 MB</small>
+              </div>
+
+              <div id="selectedPreview" class="selected-preview hidden">
+                <div id="previewVisual" class="preview-visual"></div>
+                <div class="selected-file-copy">
+                  <span class="selected-label">Ready to upload</span>
+                  <strong id="selectedFileName"></strong>
+                  <small id="selectedFileMeta"></small>
+                </div>
+                <button id="removeFileButton" class="remove-file-button" type="button">
+                  Remove
+                </button>
+              </div>
+            </label>
+
+            <small id="fileError" class="field-error"></small>
+
+            <label class="field" for="displayName">
+              <span>Display name <small>optional</small></span>
+              <input
+                id="displayName"
+                type="text"
+                maxlength="100"
+                placeholder="Example: Product mockup"
+              />
+              <small id="displayNameError" class="field-error"></small>
+            </label>
+
+            <div id="progressPanel" class="progress-panel hidden">
+              <div class="progress-copy">
+                <div>
+                  <strong id="progressTitle">Uploading file...</strong>
+                  <span id="progressDetail">Preparing request</span>
+                </div>
+                <strong id="progressPercent">0%</strong>
+              </div>
+
+              <div class="progress-track" aria-label="Upload progress">
+                <span id="progressBar"></span>
+              </div>
+            </div>
+
+            <button id="uploadButton" class="button button-primary upload-button" type="button" disabled>
+              <span id="uploadButtonText">Select a file first</span>
+              <span id="uploadSpinner" class="button-spinner hidden" aria-hidden="true"></span>
+            </button>
+          </section>
+
+          <aside class="rules-card">
+            <div class="card-heading">
+              <span class="card-step">02</span>
+              <div>
+                <h3>Upload rules</h3>
+                <p>Files must pass both validation layers.</p>
+              </div>
+            </div>
+
+            <ul class="rules-list">
+              <li>
+                <strong>Allowed types</strong>
+                <span>JPG, PNG, WebP, and PDF</span>
+              </li>
+              <li>
+                <strong>Maximum size</strong>
+                <span>5 MB per file</span>
+              </li>
+              <li>
+                <strong>Filename safety</strong>
+                <span>Stored using a generated UUID name</span>
+              </li>
+              <li>
+                <strong>Backend verification</strong>
+                <span>File signatures are checked, not only extensions</span>
+              </li>
+            </ul>
+
+            <div class="storage-note">
+              <strong>Local backend storage</strong>
+              <p>
+                Uploaded files are saved in the project’s <code>uploads</code>
+                folder. Metadata is stored in <code>dropspace.db</code>.
+              </p>
+            </div>
+
+            <div class="video-note">
+              <strong>Video demonstration</strong>
+              <p>
+                Show a rejected invalid file, preview a valid file, upload it
+                with progress, and display or download it from the gallery.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="gallery-section">
+      <div class="container">
+        <div class="section-heading gallery-heading">
+          <div>
+            <span class="section-kicker">Backend storage</span>
+            <h2>Uploaded files</h2>
+            <p>Every card below is loaded from your own backend.</p>
+          </div>
+
+          <button id="refreshButton" class="refresh-button" type="button" aria-label="Refresh uploaded files">
+            ↻
+          </button>
+        </div>
+
+        <div id="galleryState" aria-live="polite"></div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand footer-brand" href="/">
+          <span class="brand-mark" aria-hidden="true">DS</span>
+          <span>DropSpace</span>
+        </a>
+        <p>File upload project built by Iqra Hafeez.</p>
+      </div>
+
+      <div class="footer-meta">
+        <span>NeuroFive Solutions · Week 4</span>
+        <span>Internee ID: NFS-2607-0324</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
